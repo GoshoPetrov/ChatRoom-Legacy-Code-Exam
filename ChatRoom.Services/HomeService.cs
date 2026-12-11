@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 using ChatRoom.Data;
 using ChatRoom.Services.Contracts;
 using ChatRoom.Services.Models.ChatRoom;
-using ChatRoom.Services.Models.Home;
 
-using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChatRoom.Services
 {
@@ -18,7 +12,26 @@ namespace ChatRoom.Services
 
         public HomeService(ApplicationDbContext context)
         {
-            this.dbContext = context;
+            this.dbContext = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public async Task<IEnumerable<ChatRoomModel>> GetUserRoomsAsync(string userId)
+        {
+            IQueryable<int> roomIds = this.dbContext.ChatRoomsUsers
+                .Where(x => x.ChatUserId == userId)
+                .Select(x => x.ChatRoomId);
+
+            return await this.dbContext.ChatRooms
+                .AsNoTracking()
+                .Where(r => roomIds.Contains(r.Id))
+                .OrderBy(r => r.Name)
+                .Select(r => new ChatRoomModel
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Owner = r.Owner.UserName ?? string.Empty,
+                })
+                .ToListAsync();
         }
     }
 }

@@ -1,12 +1,9 @@
-﻿using System.Security.Claims;
-using System.Threading.Tasks;
-
-using ChatRoom.Services.Models.Home;
+using ChatRoom.Services.Models.ChatRoom;
 
 namespace ChatRoom.Services.Contracts
 {
     public interface IHomeService
     {
-        // Add methods here
+        Task<IEnumerable<ChatRoomModel>> GetUserRoomsAsync(string userId);
     }
 }

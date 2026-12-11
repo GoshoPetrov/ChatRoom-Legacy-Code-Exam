@@ -1,9 +1,7 @@
-﻿using System.Threading.Tasks;
-
 namespace ChatRoom.Services.Contracts
 {
     public interface IMessageService
     {
-        // Add methods here
+        Task<bool> SaveMessageAsync(int chatRoomId, string content, string ownerId);
     }
 }

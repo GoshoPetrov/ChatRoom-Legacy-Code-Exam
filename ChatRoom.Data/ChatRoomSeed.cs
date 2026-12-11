@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatRoom.Data
@@ -72,32 +72,33 @@ namespace ChatRoom.Data
             {
                 PasswordHasher<ChatUser> hasher = new PasswordHasher<ChatUser>();
 
-                guestUser = new ChatUser
-                {
-                    UserName = "guest",
-                    NormalizedUserName = "GUEST",
-                    Email = "guest@mail.com",
-                    NormalizedEmail = "GUEST@MAIL.COM",
-                };
-                guestUser.PasswordHash = hasher.HashPassword(guestUser, "guest");
+                guestUser = CreateUser("guest-user-0001", "guest", "guest@mail.com", "guest", hasher);
+                guestTwoUser = CreateUser("guest2-user-0002", "guest2", "guest2@mail.com", "guest2", hasher);
+                mariaUser = CreateUser("maria-user-0003", "maria", "maria@mail.com", "maria", hasher);
+            }
 
-                guestTwoUser = new ChatUser
+            static ChatUser CreateUser(
+                string id,
+                string username,
+                string email,
+                string password,
+                PasswordHasher<ChatUser> hasher)
+            {
+                ChatUser user = new ChatUser
                 {
-                    UserName = "guest2",
-                    NormalizedUserName = "GUEST2",
-                    Email = "guest2@mail.com",
-                    NormalizedEmail = "GUEST2@MAIL.COM",
+                    Id = id,
+                    UserName = username,
+                    NormalizedUserName = username.ToUpperInvariant(),
+                    Email = email,
+                    NormalizedEmail = email.ToUpperInvariant(),
+                    EmailConfirmed = true,
+                    SecurityStamp = $"{id}-security-stamp",
+                    ConcurrencyStamp = $"{id}-concurrency-stamp",
                 };
-                guestTwoUser.PasswordHash = hasher.HashPassword(guestTwoUser, "guest2");
 
-                mariaUser = new ChatUser
-                {
-                    UserName = "maria",
-                    NormalizedUserName = "MARIA",
-                    Email = "maria@mail.com",
-                    NormalizedEmail = "MARIA@MAIL.COM",
-                };
-                mariaUser.PasswordHash = hasher.HashPassword(mariaUser, "maria");
+                user.PasswordHash = hasher.HashPassword(user, password);
+
+                return user;
             }
 
             void SeedChatRooms()

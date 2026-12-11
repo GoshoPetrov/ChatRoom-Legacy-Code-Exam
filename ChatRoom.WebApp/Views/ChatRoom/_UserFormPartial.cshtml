@@ -1,4 +1,4 @@
-﻿@model UserFormModel
+@model UserFormModel
 
 <h3 class="mb-3" style="text-align: center">@this.ViewData["Title"]: @this.Model.RoomName</h3>
 <div class="row" style="justify-content: center">
@@ -18,13 +18,13 @@
 						</td>
 					</tr>
 				}
-				@foreach (ChatUser user in this.Model.Users)
+				@foreach (UserModel user in this.Model.Users)
 				{
 					<tr>
 						<td>
 							<form method="post">
-								<button class="btn btn-primary" asp-route-userId="@user.Id">@user.UserName</button>
-								<input type="hidden" asp-for="Id" value="@this.Model.Id"/>
+								<input type="hidden" name="Id" value="@this.Model.Id" />
+								<button class="btn btn-primary" name="userId" value="@user.Id">@user.UserName</button>
 							</form>
 						</td>
 					</tr>

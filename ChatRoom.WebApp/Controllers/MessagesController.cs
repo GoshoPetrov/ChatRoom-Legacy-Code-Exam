@@ -1,7 +1,4 @@
-﻿using System.Linq;
-using System.Security.Claims;
-
-using ChatRoom.Data;
+using ChatRoom.Services.Contracts;
 using ChatRoom.WebApp.Claims;
 using ChatRoom.WebApp.Models.Message;
 
@@ -14,15 +11,16 @@ namespace ChatRoom.WebApp.Controllers
     [Authorize]
     public class MessagesController : Controller
     {
-        private readonly ApplicationDbContext dbContext;
+        private readonly IMessageService messageService;
 
-        public MessagesController(ApplicationDbContext context)
+        public MessagesController(IMessageService messageService)
         {
-            this.dbContext = context;
+            this.messageService = messageService ?? throw new ArgumentNullException(nameof(messageService));
         }
 
         [HttpPost]
-        public IActionResult Create(int chatRoomId, MessageFormModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(int chatRoomId, MessageFormModel model)
         {
             if (!this.ModelState.IsValid)
             {
@@ -34,15 +32,15 @@ namespace ChatRoom.WebApp.Controllers
                 return this.RedirectToAction("Details", "ChatRoom", new { id = chatRoomId });
             }
 
-            Message message = new Message
-            {
-                Content = model.NewMessage,
-                ChatRoomId = chatRoomId,
-                OwnerId = this.User.Id()
-            };
+            bool saved = await this.messageService.SaveMessageAsync(
+                chatRoomId,
+                model.NewMessage,
+                this.User.Id());
 
-            this.dbContext.Messages.Add(message);
-            this.dbContext.SaveChanges();
+            if (!saved)
+            {
+                return this.NotFound();
+            }
 
             return this.RedirectToAction("Details", "ChatRoom", new { id = chatRoomId });
         }
